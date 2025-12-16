@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Donor Dashboard - CareConnect</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        :root {
+            --primary-blue: #1e3a8a;
+            --light-blue: #60a5fa;
+            --accent-blue: #dbeafe;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        @keyframes slideInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes modalOpen {
+            from {
+                opacity: 0;
+                transform: scale(0.9);
+            }
+
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .fade-in {
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        .slide-up {
+            animation: slideInUp 0.6s ease-out;
+        }
+
+        .delay-100 {
+            animation-delay: 0.1s;
+        }
+
+        .delay-200 {
+            animation-delay: 0.2s;
+        }
+
+        .delay-300 {
+            animation-delay: 0.3s;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.15);
+        }
+
+        .btn-primary {
+            background: var(--primary-blue);
+            color: white;
+            padding: 12px 24px;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(30, 58, 138, 0.3);
+            background: #1e40af;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 16px;
+            padding: 32px;
+            max-width: 600px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+            animation: modalOpen 0.3s ease-out;
+        }
+
+        .form-input,
+        .form-select {
+            border: 2px solid #e5e7eb;
+            padding: 12px 16px;
+            border-radius: 8px;
+            width: 100%;
+            transition: all 0.3s ease;
+        }
+
+        .form-input:focus,
+        .form-select:focus {
+            outline: none;
+            border-color: var(--primary-blue);
+            box-shadow: 0 0 0 3px rgba(30, 58, 138, 0.1);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            background: var(--primary-blue);
+            color: white;
+            padding: 12px;
+            text-align: left;
+            font-weight: 600;
+        }
+
+        td {
+            padding: 12px;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        tr:hover {
+            background: #f9fafb;
+        }
+
+        @keyframes rowFadeIn {
+            from {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .new-row {
+            animation: rowFadeIn 0.5s ease-out;
+        }
+    </style>
+</head>
+
+<body class="bg-gray-50">
+    <!-- Navbar -->
+    <nav class="bg-blue-900 text-white shadow-lg">
+        <div class="container mx-auto px-4 py-4">
+            <div class="flex justify-between items-center">
+                <div class="text-2xl font-bold">
+                    <span class="text-blue-300">Care</span>Connect
+                </div>
+                <div class="flex items-center gap-6">
+                    <span id="userName" class="text-blue-200">Welcome, Donor</span>
+                    <a href="index.html" class="hover:text-blue-300 transition">Home</a>
+                    <button onclick="logout()" class="bg-red-600 hover:bg-red-700 px-4 py-2 rounded-lg transition">
+                        Logout
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Dashboard Content -->
+    <div class="container mx-auto px-4 py-8">
+        <!-- Welcome Section -->
+        <div class="fade-in mb-8">
+            <h1 class="text-4xl font-bold text-blue-900 mb-2">Donor Dashboard</h1>
+            <p class="text-gray-600">Thank you for your generosity and support!</p>
+        </div>
+
+        <!-- Stats Cards -->
+        <div class="grid md:grid-cols-3 gap-6 mb-8">
+            <div class="stat-card slide-up">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-gray-600 text-sm font-semibold mb-1">Total Donations</p>
+                        <h3 class="text-3xl font-bold text-blue-900" id="totalDonations">Rs 0</h3>
+                    </div>
+                    <div class="bg-blue-100 p-4 rounded-full">
+                        <svg class="w-8 h-8 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z">
+                            </path>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+
+            <div class="stat-card slide-up delay-100">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-gray-600 text-sm font-semibold mb-1">Number of Donations</p>
+                        <h3 class="text-3xl font-bold text-blue-900" id="donationCount">0</h3>
+                    </div>
+                    <div class="bg-green-100 p-4 rounded-full">
+                        <svg class="w-8 h-8 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+
+            <div class="stat-card slide-up delay-200">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-gray-600 text-sm font-semibold mb-1">Last Donation</p>
+                        <h3 class="text-xl font-bold text-blue-900" id="lastDonation">No donations yet</h3>
+                    </div>
+                    <div class="bg-purple-100 p-4 rounded-full">
+                        <svg class="w-8 h-8 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z">
+                            </path>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Donate Button -->
+        <div class="mb-8 slide-up delay-300">
+            <button onclick="openDonationModal()" class="btn-primary text-lg">
+                <span class="flex items-center gap-2">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
+                    </svg>
+                    Make a Donation
+                </span>
+            </button>
+        </div>
+
+        <!-- Donation History -->
+        <div class="bg-white rounded-lg shadow-lg p-6 slide-up delay-300">
+            <h2 class="text-2xl font-bold text-blue-900 mb-6">Donation History</h2>
+            <div class="overflow-x-auto">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Amount</th>
+                            <th>Payment Method</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="donationTable">
+                        <tr>
+                            <td colspan="4" class="text-center text-gray-500 py-8">No donations yet. Make your first
+                                donation!</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Donation Modal -->
+    <div id="donationModal" class="modal">
+        <div class="modal-content">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-3xl font-bold text-blue-900">Make a Donation</h2>
+                <button onclick="closeDonationModal()" class="text-gray-500 hover:text-gray-700">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12">
+                        </path>
+                    </svg>
+                </button>
+            </div>
+
+            <form id="donationForm" class="space-y-4">
+                <div>
+                    <label class="block text-gray-700 font-semibold mb-2">Full Name</label>
+                    <input type="text" id="donorName" class="form-input" placeholder="Enter your name" required>
+                </div>
+
+                <div>
+                    <label class="block text-gray-700 font-semibold mb-2">Email</label>
+                    <input type="email" id="donorEmail" class="form-input" placeholder="your@email.com" required>
+                </div>
+
+                <div>
+                    <label class="block text-gray-700 font-semibold mb-2">Phone Number</label>
+                    <input type="tel" id="donorPhone" class="form-input" placeholder="+92 300 1234567" required>
+                </div>
+
+                <div>
+                    <label class="block text-gray-700 font-semibold mb-2">CNIC Number</label>
+                    <input type="text" id="donorCNIC" class="form-input" placeholder="12345-1234567-1" required>
+                </div>
+
+                <div>
+                    <label class="block text-gray-700 font-semibold mb-2">Donation Amount (Rs)</label>
+                    <input type="number" id="donationAmount" class="form-input" placeholder="1000" min="100" required>
+                </div>
+
+                <div>
+                    <label class="block text-gray-700 font-semibold mb-2">Payment Method</label>
+                    <select id="paymentMethod" class="form-select" required>
+                        <option value="">Select payment method</option>
+                        <option value="Easypaisa">Easypaisa</option>
+                        <option value="Bank Account">Bank Account</option>
+                        <option value="PayPal">PayPal</option>
+                        <option value="Cash">Cash</option>
+                    </select>
+                </div>
+
+                <button type="submit" class="btn-primary w-full">Submit Donation</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Check if user is logged in
+        const currentUser = JSON.parse(localStorage.getItem('currentUser'));
+        if (!currentUser) {
+            window.location.href = 'signin.html';
+        } else {
+            document.getElementById('userName').textContent = `Welcome, ${currentUser.fullName}`;
+            document.getElementById('donorName').value = currentUser.fullName;
+            document.getElementById('donorEmail').value = currentUser.email;
+            document.getElementById('donorPhone').value = currentUser.phone || '';
+        }
+
+        // Get donations from localStorage
+        function getDonations() {
+            const key = `donations_${currentUser.email}`;
+            return JSON.parse(localStorage.getItem(key)) || [];
+        }
+
+        function saveDonations(donations) {
+            const key = `donations_${currentUser.email}`;
+            localStorage.setItem(key, JSON.stringify(donations));
+        }
+
+        // Update dashboard stats
+        function updateStats() {
+            const donations = getDonations();
+
+            if (donations.length === 0) {
+                document.getElementById('totalDonations').textContent = 'Rs 0';
+                document.getElementById('donationCount').textContent = '0';
+                document.getElementById('lastDonation').textContent = 'No donations yet';
+                return;
+            }
+
+            const total = donations.reduce((sum, d) => sum + parseFloat(d.amount), 0);
+            document.getElementById('totalDonations').textContent = `Rs ${total.toLocaleString()}`;
+            document.getElementById('donationCount').textContent = donations.length;
+
+            const lastDonation = donations[donations.length - 1];
+            const lastDate = new Date(lastDonation.date);
+            document.getElementById('lastDonation').textContent = lastDate.toLocaleDateString();
+        }
+
+        // Load donation history
+        function loadDonationHistory() {
+            const donations = getDonations();
+            const tableBody = document.getElementById('donationTable');
+
+            if (donations.length === 0) {
+                tableBody.innerHTML = '<tr><td colspan="4" class="text-center text-gray-500 py-8">No donations yet. Make your first donation!</td></tr>';
+                return;
+            }
+
+            tableBody.innerHTML = donations.map((donation, index) => `
+                <tr class="new-row" style="animation-delay: ${index * 0.05}s">
+                    <td>${new Date(donation.date).toLocaleDateString()}</td>
+                    <td class="font-semibold text-blue-900">Rs ${parseFloat(donation.amount).toLocaleString()}</td>
+                    <td>${donation.paymentMethod}</td>
+                    <td><span class="bg-green-100 text-green-800 px-3 py-1 rounded-full text-sm font-semibold">Completed</span></td>
+                </tr>
+            `).join('');
+        }
+
+        // Modal functions
+        function openDonationModal() {
+            document.getElementById('donationModal').classList.add('active');
+        }
+
+        function closeDonationModal() {
+            document.getElementById('donationModal').classList.remove('active');
+        }
+
+        // Close modal on outside click
+        document.getElementById('donationModal').addEventListener('click', (e) => {
+            if (e.target.id === 'donationModal') {
+                closeDonationModal();
+            }
+        });
+
+        // Form submission
+        document.getElementById('donationForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+
+            const donation = {
+                name: document.getElementById('donorName').value,
+                email: document.getElementById('donorEmail').value,
+                phone: document.getElementById('donorPhone').value,
+                cnic: document.getElementById('donorCNIC').value,
+                amount: document.getElementById('donationAmount').value,
+                paymentMethod: document.getElementById('paymentMethod').value,
+                date: new Date().toISOString(),
+                status: 'Completed'
+            };
+
+            const donations = getDonations();
+            donations.push(donation);
+            saveDonations(donations);
+
+            // Also save to global donations for admin
+            const allDonations = JSON.parse(localStorage.getItem('allDonations')) || [];
+            allDonations.push(donation);
+            localStorage.setItem('allDonations', JSON.stringify(allDonations));
+
+            // Show success message
+            alert('Thank you for your donation! Your contribution will make a difference.');
+
+            // Close modal and reset form
+            closeDonationModal();
+            document.getElementById('donationForm').reset();
+            document.getElementById('donorName').value = currentUser.fullName;
+            document.getElementById('donorEmail').value = currentUser.email;
+            document.getElementById('donorPhone').value = currentUser.phone || '';
+
+            // Reload data
+            updateStats();
+            loadDonationHistory();
+        });
+
+        // Logout function
+        function logout() {
+            localStorage.removeItem('currentUser');
+            window.location.href = 'signin.html';
+        }
+
+        // Initialize dashboard
+        updateStats();
+        loadDonationHistory();
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,1023 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - CareConnect</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        :root {
+            --primary-blue: #1e3a8a;
+            --light-blue: #60a5fa;
+            --accent-blue: #dbeafe;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        @keyframes slideInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes modalOpen {
+            from {
+                opacity: 0;
+                transform: scale(0.9);
+            }
+
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .fade-in {
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        .slide-up {
+            animation: slideInUp 0.6s ease-out;
+        }
+
+        .delay-100 {
+            animation-delay: 0.1s;
+        }
+
+        .delay-200 {
+            animation-delay: 0.2s;
+        }
+
+        .delay-300 {
+            animation-delay: 0.3s;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.15);
+        }
+
+        .sidebar {
+            background: #374151;
+            min-height: calc(100vh - 76px);
+            transition: all 0.3s ease;
+        }
+
+        .sidebar-link {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 16px 24px;
+            color: #d1d5db;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            border-left: 4px solid transparent;
+        }
+
+        .sidebar-link:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            border-left-color: var(--light-blue);
+        }
+
+        .sidebar-link.active {
+            background: rgba(255, 255, 255, 0.15);
+            color: white;
+            border-left-color: var(--light-blue);
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 16px;
+            padding: 32px;
+            max-width: 600px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+            animation: modalOpen 0.3s ease-out;
+        }
+
+        .form-input,
+        .form-select {
+            border: 2px solid #e5e7eb;
+            padding: 12px 16px;
+            border-radius: 8px;
+            width: 100%;
+            transition: all 0.3s ease;
+        }
+
+        .form-input:focus,
+        .form-select:focus {
+            outline: none;
+            border-color: var(--primary-blue);
+            box-shadow: 0 0 0 3px rgba(30, 58, 138, 0.1);
+        }
+
+        .btn-primary {
+            background: var(--primary-blue);
+            color: white;
+            padding: 12px 24px;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(30, 58, 138, 0.3);
+            background: #1e40af;
+        }
+
+        .action-card {
+            background: #374151;
+            color: white;
+            border-radius: 12px;
+            padding: 24px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .action-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.2);
+            background: #4b5563;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            background: var(--primary-blue);
+            color: white;
+            padding: 14px;
+            text-align: left;
+            font-weight: 600;
+        }
+
+        td {
+            padding: 14px;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        tr:hover {
+            background: #f9fafb;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .badge-success {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .badge-info {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+
+        .badge-warning {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .btn-delete {
+            background: #dc2626;
+            color: white;
+            padding: 6px 12px;
+            border-radius: 6px;
+            border: none;
+            cursor: pointer;
+            font-size: 0.875rem;
+            transition: all 0.3s ease;
+        }
+
+        .btn-delete:hover {
+            background: #b91c1c;
+        }
+    </style>
+</head>
+
+<body class="bg-gray-50">
+    <!-- Navbar -->
+    <nav class="bg-blue-900 text-white shadow-lg">
+        <div class="container mx-auto px-4 py-4">
+            <div class="flex justify-between items-center">
+                <div class="text-2xl font-bold">
+                    <span class="text-blue-300">Care</span>Connect Admin
+                </div>
+                <div class="flex items-center gap-6">
+                    <span class="text-blue-200">Administrator</span>
+                    <a href="index.html" class="hover:text-blue-300 transition">Home</a>
+                    <button onclick="logout()" class="bg-red-600 hover:bg-red-700 px-4 py-2 rounded-lg transition">
+                        Logout
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="flex">
+        <!-- Sidebar -->
+        <div class="sidebar w-64 hidden md:block">
+            <div class="p-4">
+                <div class="sidebar-link active" onclick="showTab('overview')">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6">
+                        </path>
+                    </svg>
+                    Dashboard
+                </div>
+                <div class="sidebar-link" onclick="showTab('addUsers')">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z">
+                        </path>
+                    </svg>
+                    Add Users
+                </div>
+                <div class="sidebar-link" onclick="showTab('seniorCitizens')">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z">
+                        </path>
+                    </svg>
+                    Senior Citizens
+                </div>
+                <div class="sidebar-link" onclick="showTab('specialPeople')">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z">
+                        </path>
+                    </svg>
+                    Special Peoples
+                </div>
+                <div class="sidebar-link" onclick="showTab('donors')">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z">
+                        </path>
+                    </svg>
+                    Donors
+                </div>
+                <div class="sidebar-link" onclick="showTab('donations')">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z">
+                        </path>
+                    </svg>
+                    Donations
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="flex-1 p-8">
+            <!-- Overview Tab -->
+            <div id="overview" class="tab-content active">
+                <h1 class="text-4xl font-bold text-blue-900 mb-2 fade-in">Dashboard Overview</h1>
+                <p class="text-gray-600 mb-8 fade-in">Complete system statistics and insights</p>
+
+                <!-- Stats Grid -->
+                <div class="grid md:grid-cols-4 gap-6 mb-8">
+                    <div class="stat-card slide-up">
+                        <div class="flex items-center justify-between mb-2">
+                            <p class="text-gray-600 text-sm font-semibold">Total Users</p>
+                            <div class="bg-blue-100 p-2 rounded-lg">
+                                <svg class="w-5 h-5 text-blue-600" fill="none" stroke="currentColor"
+                                    viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z">
+                                    </path>
+                                </svg>
+                            </div>
+                        </div>
+                        <h3 class="text-3xl font-bold text-blue-900" id="totalUsers">0</h3>
+                    </div>
+
+                    <div class="stat-card slide-up delay-100">
+                        <div class="flex items-center justify-between mb-2">
+                            <p class="text-gray-600 text-sm font-semibold">Total Donations</p>
+                            <div class="bg-green-100 p-2 rounded-lg">
+                                <svg class="w-5 h-5 text-green-600" fill="none" stroke="currentColor"
+                                    viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z">
+                                    </path>
+                                </svg>
+                            </div>
+                        </div>
+                        <h3 class="text-3xl font-bold text-blue-900" id="totalDonationAmount">Rs 0</h3>
+                    </div>
+
+                    <div class="stat-card slide-up delay-200">
+                        <div class="flex items-center justify-between mb-2">
+                            <p class="text-gray-600 text-sm font-semibold">Senior Citizens</p>
+                            <div class="bg-purple-100 p-2 rounded-lg">
+                                <svg class="w-5 h-5 text-purple-600" fill="none" stroke="currentColor"
+                                    viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z">
+                                    </path>
+                                </svg>
+                            </div>
+                        </div>
+                        <h3 class="text-3xl font-bold text-blue-900" id="totalSeniors">0</h3>
+                    </div>
+
+                    <div class="stat-card slide-up delay-300">
+                        <div class="flex items-center justify-between mb-2">
+                            <p class="text-gray-600 text-sm font-semibold">Active Donors</p>
+                            <div class="bg-orange-100 p-2 rounded-lg">
+                                <svg class="w-5 h-5 text-orange-600" fill="none" stroke="currentColor"
+                                    viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z">
+                                    </path>
+                                </svg>
+                            </div>
+                        </div>
+                        <h3 class="text-3xl font-bold text-blue-900" id="totalDonors">0</h3>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Add Users Tab -->
+            <div id="addUsers" class="tab-content">
+                <h1 class="text-4xl font-bold text-blue-900 mb-2">Add Users</h1>
+                <p class="text-gray-600 mb-8">Add new senior citizens and special peoples</p>
+
+                <div class="grid md:grid-cols-2 gap-6">
+                    <div class="action-card" onclick="openModal('seniorModal')">
+                        <div class="flex items-center gap-4">
+                            <svg class="w-12 h-12" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z">
+                                </path>
+                            </svg>
+                            <div>
+                                <h3 class="text-2xl font-bold mb-1">Senior Citizens</h3>
+                                <p class="text-gray-300">Add new senior citizen</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="action-card" onclick="openModal('specialModal')">
+                        <div class="flex items-center gap-4">
+                            <svg class="w-12 h-12" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z">
+                                </path>
+                            </svg>
+                            <div>
+                                <h3 class="text-2xl font-bold mb-1">Special Peoples</h3>
+                                <p class="text-gray-300">Add new special person</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Senior Citizens Tab -->
+            <div id="seniorCitizens" class="tab-content">
+                <h1 class="text-4xl font-bold text-blue-900 mb-2">Senior Citizens</h1>
+                <p class="text-gray-600 mb-8">Manage all senior citizens</p>
+
+                <div class="bg-white rounded-lg shadow-lg p-6">
+                    <div class="flex justify-between items-center mb-6">
+                        <h2 class="text-2xl font-bold text-blue-900">Senior Citizens List</h2>
+                        <button onclick="openModal('seniorModal')" class="btn-primary">
+                            + Add Senior Citizen
+                        </button>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Email</th>
+                                    <th>Age</th>
+                                    <th>Contact</th>
+                                    <th>Added Date</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="seniorTable">
+                                <tr>
+                                    <td colspan="6" class="text-center text-gray-500 py-8">No senior citizens added</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Special People Tab -->
+            <div id="specialPeople" class="tab-content">
+                <h1 class="text-4xl font-bold text-blue-900 mb-2">Special Peoples</h1>
+                <p class="text-gray-600 mb-8">Manage all special peoples</p>
+
+                <div class="bg-white rounded-lg shadow-lg p-6">
+                    <div class="flex justify-between items-center mb-6">
+                        <h2 class="text-2xl font-bold text-blue-900">Special Peoples List</h2>
+                        <button onclick="openModal('specialModal')" class="btn-primary">
+                            + Add Special Person
+                        </button>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Email</th>
+                                    <th>Age</th>
+                                    <th>Contact</th>
+                                    <th>Added Date</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="specialTable">
+                                <tr>
+                                    <td colspan="6" class="text-center text-gray-500 py-8">No special peoples added</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Donors Tab -->
+            <div id="donors" class="tab-content">
+                <h1 class="text-4xl font-bold text-blue-900 mb-2">Donors Management</h1>
+                <p class="text-gray-600 mb-8">View and manage all donors</p>
+
+                <div class="bg-white rounded-lg shadow-lg p-6">
+                    <div class="flex justify-between items-center mb-6">
+                        <h2 class="text-2xl font-bold text-blue-900">All Donors</h2>
+                        <button onclick="openModal('donorModal')" class="btn-primary">
+                            + Add Donor
+                        </button>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Age</th>
+                                    <th>Gender</th>
+                                    <th>Contact</th>
+                                    <th>Address</th>
+                                    <th>Donation Type</th>
+                                    <th>Amount</th>
+                                    <th>Preferred Time</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="donorTable">
+                                <tr>
+                                    <td colspan="9" class="text-center text-gray-500 py-8">No donors registered</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Donations Tab -->
+            <div id="donations" class="tab-content">
+                <h1 class="text-4xl font-bold text-blue-900 mb-2">Donations History</h1>
+                <p class="text-gray-600 mb-8">Track all donations</p>
+
+                <div class="bg-white rounded-lg shadow-lg p-6">
+                    <h2 class="text-2xl font-bold text-blue-900 mb-6">All Donations</h2>
+                    <div class="overflow-x-auto">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Donor Name</th>
+                                    <th>Email</th>
+                                    <th>Amount</th>
+                                    <th>Payment Method</th>
+                                    <th>Date</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="donationsTable">
+                                <tr>
+                                    <td colspan="6" class="text-center text-gray-500 py-8">No donations yet</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Senior Citizen Modal -->
+    <div id="seniorModal" class="modal">
+        <div class="modal-content">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-3xl font-bold text-blue-900">Add Senior Citizen</h2>
+                <button onclick="closeModal('seniorModal')" class="text-gray-500 hover:text-gray-700">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12">
+                        </path>
+                    </svg>
+                </button>
+            </div>
+            <form id="seniorForm" class="space-y-4">
+                <div>
+                    <label class="block text-gray-700 font-semibold mb-2">Full Name</label>
+                    <input type="text" id="seniorName" class="form-input" required>
+                </div>
+                <div>
+                    <label class="block text-gray-700 font-semibold mb-2">Email</label>
+                    <input type="email" id="seniorEmail" class="form-input" required>
+                </div>
+                <div>
+                    <label class="block text-gray-700 font-semibold mb-2">Age</label>
+                    <input type="number" id="specialAge" class="form-input" min="1" required>
+                </div>
+                <div>
+                    <label class="block text-gray-700 font-semibold mb-2">Contact Number</label>
+                    <input type="tel" id="specialContact" class="form-input" required>
+                </div>
+                <button type="submit" class="btn-primary w-full">Add Special Person</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Donor Modal -->
+    <div id="donorModal" class="modal">
+        <div class="modal-content">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-3xl font-bold text-blue-900">Add Donor</h2>
+                <button onclick="closeModal('donorModal')" class="text-gray-500 hover:text-gray-700">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12">
+                        </path>
+                    </svg>
+                </button>
+            </div>
+            <form id="donorForm" class="space-y-4">
+                <div>
+                    <label class="block text-gray-700 font-semibold mb-2">Full Name</label>
+                    <input type="text" id="donorName" class="form-input" required>
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-gray-700 font-semibold mb-2">Age</label>
+                        <input type="number" id="donorAge" class="form-input" min="1" required>
+                    </div>
+                    <div>
+                        <label class="block text-gray-700 font-semibold mb-2">Gender</label>
+                        <select id="donorGender" class="form-select" required>
+                            <option value="">Select</option>
+                            <option value="Male">Male</option>
+                            <option value="Female">Female</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-gray-700 font-semibold mb-2">Contact Number</label>
+                    <input type="tel" id="donorContact" class="form-input" required>
+                </div>
+                <div>
+                    <label class="block text-gray-700 font-semibold mb-2">Address</label>
+                    <textarea id="donorAddress" class="form-input" rows="2" required></textarea>
+                </div>
+                <div>
+                    <label class="block text-gray-700 font-semibold mb-2">Donation Type</label>
+                    <select id="donationType" class="form-select" required>
+                        <option value="">Select type</option>
+                        <option value="Monthly Donation">Monthly Donation</option>
+                        <option value="One Time Donation">One Time Donation</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-gray-700 font-semibold mb-2">Amount (Rs)</label>
+                    <input type="number" id="donorAmount" class="form-input" min="100" required>
+                </div>
+                <div>
+                    <label class="block text-gray-700 font-semibold mb-2">Preferred Time</label>
+                    <input type="text" id="preferredTime" class="form-input" placeholder="e.g., First week of month"
+                        required>
+                </div>
+                <button type="submit" class="btn-primary w-full">Add Donor</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Modal functions
+        function openModal(modalId) {
+            document.getElementById(modalId).classList.add('active');
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('active');
+        }
+
+        // Tab switching
+        function showTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            document.querySelectorAll('.sidebar-link').forEach(link => {
+                link.classList.remove('active');
+            });
+            document.getElementById(tabName).classList.add('active');
+            event.currentTarget.classList.add('active');
+            loadTabData(tabName);
+        }
+
+        // Get data from localStorage
+        function getSeniorCitizens() {
+            return JSON.parse(localStorage.getItem('seniorCitizens')) || [];
+        }
+
+        function getSpecialPeople() {
+            return JSON.parse(localStorage.getItem('specialPeople')) || [];
+        }
+
+        function getDonors() {
+            return JSON.parse(localStorage.getItem('donors')) || [];
+        }
+
+        // Senior Citizen Form
+        document.getElementById('seniorForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const senior = {
+                id: Date.now(),
+                name: document.getElementById('seniorName').value,
+                email: document.getElementById('seniorEmail').value,
+                age: document.getElementById('seniorAge').value,
+                contact: document.getElementById('seniorContact').value,
+                roleType: 'Senior Citizen',
+                addedDate: new Date().toISOString()
+            };
+
+            const seniors = getSeniorCitizens();
+            seniors.push(senior);
+            localStorage.setItem('seniorCitizens', JSON.stringify(seniors));
+
+            closeModal('seniorModal');
+            document.getElementById('seniorForm').reset();
+            loadSeniorCitizens();
+            updateStats();
+            alert('Senior citizen added successfully!');
+        });
+
+        // Special Person Form
+        document.getElementById('specialForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const special = {
+                id: Date.now(),
+                name: document.getElementById('specialName').value,
+                email: document.getElementById('specialEmail').value,
+                age: document.getElementById('specialAge').value,
+                contact: document.getElementById('specialContact').value,
+                roleType: 'Special Person',
+                addedDate: new Date().toISOString()
+            };
+
+            const specials = getSpecialPeople();
+            specials.push(special);
+            localStorage.setItem('specialPeople', JSON.stringify(specials));
+
+            closeModal('specialModal');
+            document.getElementById('specialForm').reset();
+            loadSpecialPeople();
+            updateStats();
+            alert('Special person added successfully!');
+        });
+
+        // Donor Form
+        document.getElementById('donorForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const donor = {
+                id: Date.now(),
+                name: document.getElementById('donorName').value,
+                age: document.getElementById('donorAge').value,
+                gender: document.getElementById('donorGender').value,
+                contact: document.getElementById('donorContact').value,
+                address: document.getElementById('donorAddress').value,
+                donationType: document.getElementById('donationType').value,
+                amount: document.getElementById('donorAmount').value,
+                preferredTime: document.getElementById('preferredTime').value,
+                addedDate: new Date().toISOString()
+            };
+
+            const donors = getDonors();
+            donors.push(donor);
+            localStorage.setItem('donors', JSON.stringify(donors));
+
+            closeModal('donorModal');
+            document.getElementById('donorForm').reset();
+            loadDonors();
+            updateStats();
+            alert('Donor added successfully!');
+        });
+
+        // Delete functions
+        function deleteSenior(id) {
+            if (confirm('Are you sure you want to delete this senior citizen?')) {
+                let seniors = getSeniorCitizens();
+                seniors = seniors.filter(s => s.id !== id);
+                localStorage.setItem('seniorCitizens', JSON.stringify(seniors));
+                loadSeniorCitizens();
+                updateStats();
+            }
+        }
+
+        function deleteSpecial(id) {
+            if (confirm('Are you sure you want to delete this special person?')) {
+                let specials = getSpecialPeople();
+                specials = specials.filter(s => s.id !== id);
+                localStorage.setItem('specialPeople', JSON.stringify(specials));
+                loadSpecialPeople();
+                updateStats();
+            }
+        }
+
+        function deleteDonor(id) {
+            if (confirm('Are you sure you want to delete this donor?')) {
+                let donors = getDonors();
+                donors = donors.filter(d => d.id !== id);
+                localStorage.setItem('donors', JSON.stringify(donors));
+                loadDonors();
+                updateStats();
+            }
+        }
+
+        // Load data functions
+        function loadSeniorCitizens() {
+            const seniors = getSeniorCitizens();
+            const table = document.getElementById('seniorTable');
+
+            if (seniors.length === 0) {
+                table.innerHTML = '<tr><td colspan="6" class="text-center text-gray-500 py-8">No senior citizens added</td></tr>';
+            } else {
+                table.innerHTML = seniors.map(s => `
+                    <tr>
+                        <td class="font-semibold">${s.name}</td>
+                        <td>${s.email}</td>
+                        <td>${s.age}</td>
+                        <td>${s.contact}</td>
+                        <td>${new Date(s.addedDate).toLocaleDateString()}</td>
+                        <td>
+                            <button onclick="deleteSenior(${s.id})" class="btn-delete">Delete</button>
+                        </td>
+                    </tr>
+                `).join('');
+            }
+        }
+
+        function loadSpecialPeople() {
+            const specials = getSpecialPeople();
+            const table = document.getElementById('specialTable');
+
+            if (specials.length === 0) {
+                table.innerHTML = '<tr><td colspan="6" class="text-center text-gray-500 py-8">No special peoples added</td></tr>';
+            } else {
+                table.innerHTML = specials.map(s => `
+                    <tr>
+                        <td class="font-semibold">${s.name}</td>
+                        <td>${s.email}</td>
+                        <td>${s.age}</td>
+                        <td>${s.contact}</td>
+                        <td>${new Date(s.addedDate).toLocaleDateString()}</td>
+                        <td>
+                            <button onclick="deleteSpecial(${s.id})" class="btn-delete">Delete</button>
+                        </td>
+                    </tr>
+                `).join('');
+            }
+        }
+
+        function loadDonors() {
+            const donors = getDonors();
+            const users = JSON.parse(localStorage.getItem('users')) || [];
+            const signedUpDonors = users.filter(u => u.category === 'donor');
+
+            // Combine admin-added donors with signed-up donors
+            const allDonors = [...donors];
+
+            // Add signed-up donors if they don't exist in admin list
+            signedUpDonors.forEach(user => {
+                if (!donors.find(d => d.email === user.email)) {
+                    allDonors.push({
+                        id: Date.now() + Math.random(),
+                        name: user.fullName,
+                        age: 'N/A',
+                        gender: 'N/A',
+                        contact: user.phone || 'N/A',
+                        address: 'N/A',
+                        donationType: 'Self Registered',
+                        amount: 'Variable',
+                        preferredTime: 'N/A',
+                        addedDate: user.registeredDate || new Date().toISOString()
+                    });
+                }
+            });
+
+            const table = document.getElementById('donorTable');
+
+            if (allDonors.length === 0) {
+                table.innerHTML = '<tr><td colspan="9" class="text-center text-gray-500 py-8">No donors registered</td></tr>';
+            } else {
+                table.innerHTML = allDonors.map(d => `
+                    <tr>
+                        <td class="font-semibold">${d.name}</td>
+                        <td>${d.age}</td>
+                        <td>${d.gender}</td>
+                        <td>${d.contact}</td>
+                        <td>${d.address}</td>
+                        <td><span class="badge badge-info">${d.donationType}</span></td>
+                        <td class="font-semibold text-blue-900">${d.amount === 'Variable' ? d.amount : 'Rs ' + parseInt(d.amount).toLocaleString()}</td>
+                        <td>${d.preferredTime}</td>
+                        <td>
+                            ${d.donationType !== 'Self Registered' ? `<button onclick="deleteDonor(${d.id})" class="btn-delete">Delete</button>` : '<span class="text-gray-500 text-sm">Auto</span>'}
+                        </td>
+                    </tr>
+                `).join('');
+            }
+        }
+
+        function loadDonations() {
+            const donations = JSON.parse(localStorage.getItem('allDonations')) || [];
+            const table = document.getElementById('donationsTable');
+
+            if (donations.length === 0) {
+                table.innerHTML = '<tr><td colspan="6" class="text-center text-gray-500 py-8">No donations yet</td></tr>';
+            } else {
+                table.innerHTML = donations.map(d => `
+                    <tr>
+                        <td class="font-semibold">${d.name}</td>
+                        <td>${d.email}</td>
+                        <td class="text-blue-900 font-bold">Rs ${parseFloat(d.amount).toLocaleString()}</td>
+                        <td>${d.paymentMethod}</td>
+                        <td>${new Date(d.date).toLocaleDateString()}</td>
+                        <td><span class="badge badge-success">Completed</span></td>
+                    </tr>
+                `).join('');
+            }
+        }
+
+        function updateStats() {
+            const seniors = getSeniorCitizens();
+            const specials = getSpecialPeople();
+            const donors = getDonors();
+            const users = JSON.parse(localStorage.getItem('users')) || [];
+            const signedUpDonors = users.filter(u => u.category === 'donor');
+            const donations = JSON.parse(localStorage.getItem('allDonations')) || [];
+
+            const totalUsers = seniors.length + specials.length + donors.length + users.length;
+            const totalDonors = donors.length + signedUpDonors.length;
+            const totalAmount = donations.reduce((sum, d) => sum + parseFloat(d.amount || 0), 0);
+
+            document.getElementById('totalUsers').textContent = totalUsers;
+            document.getElementById('totalSeniors').textContent = seniors.length + specials.length;
+            document.getElementById('totalDonors').textContent = totalDonors;
+            document.getElementById('totalDonationAmount').textContent = `Rs ${totalAmount.toLocaleString()}`;
+        }
+
+        function loadTabData(tabName) {
+            switch (tabName) {
+                case 'overview':
+                    updateStats();
+                    break;
+                case 'seniorCitizens':
+                    loadSeniorCitizens();
+                    break;
+                case 'specialPeople':
+                    loadSpecialPeople();
+                    break;
+                case 'donors':
+                    loadDonors();
+                    break;
+                case 'donations':
+                    loadDonations();
+                    break;
+            }
+        }
+
+        function logout() {
+            localStorage.removeItem('currentUser');
+            window.location.href = 'signin.html';
+        }
+
+        // Initialize
+        updateStats();
+        loadSeniorCitizens();
+        loadSpecialPeople();
+        loadDonors();
+        loadDonations();
+
+        // Close modal on outside click
+        document.querySelectorAll('.modal').forEach(modal => {
+            modal.addEventListener('click', (e) => {
+                if (e.target === modal) {
+                    modal.classList.remove('active');
+                }
+            });
+        });
+    </script>
+</body>
+
+</html> <input type="number" id="seniorAge" class="form-input" min="1" required>
+</div>
+<div>
+    <label class="block text-gray-700 font-semibold mb-2">Contact Number</label>
+    <input type="tel" id="seniorContact" class="form-input" required>
+</div>
+<button type="submit" class="btn-primary w-full">Add Senior Citizen</button>
+</form>
+</div>
+</div>
+
+<!-- Special Person Modal -->
+<div id="specialModal" class="modal">
+    <div class="modal-content">
+        <div class="flex justify-between items-center mb-6">
+            <h2 class="text-3xl font-bold text-blue-900">Add Special Person</h2>
+            <button onclick="closeModal('specialModal')" class="text-gray-500 hover:text-gray-700">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12">
+                    </path>
+                </svg>
+            </button>
+        </div>
+        <form id="specialForm" class="space-y-4">
+            <div>
+                <label class="block text-gray-700 font-semibold mb-2">Full Name</label>
+                <input type="text" id="specialName" class="form-input" required>
+            </div>
+            <div>
+                <label class="block text-gray-700 font-semibold mb-2">Email</label>
+                <input type="email" id="specialEmail" class="form-input" required>
+            </div>
+            <div>
+                <label class="block text-gray-700 font-semibold mb-2">Age</label>

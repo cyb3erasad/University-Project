@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign In - CareConnect</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        :root {
+            --primary-blue: #1e3a8a;
+            --light-blue: #60a5fa;
+            --accent-blue: #dbeafe;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        @keyframes fadeInScale {
+            from {
+                opacity: 0;
+                transform: scale(0.9);
+            }
+
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        @keyframes slideInLeft {
+            from {
+                opacity: 0;
+                transform: translateX(-30px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .form-container {
+            animation: fadeInScale 0.5s ease-out;
+        }
+
+        .form-title {
+            animation: slideInLeft 0.6s ease-out;
+        }
+
+        .form-input {
+            transition: all 0.3s ease;
+            border: 2px solid #e5e7eb;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--primary-blue);
+            box-shadow: 0 0 0 3px rgba(30, 58, 138, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .btn-submit {
+            background: var(--primary-blue);
+            color: white;
+            padding: 14px 30px;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            width: 100%;
+        }
+
+        .btn-submit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(30, 58, 138, 0.3);
+            background: #1e40af;
+        }
+
+        .btn-submit:active {
+            transform: translateY(0);
+        }
+
+        .input-icon {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #9ca3af;
+            transition: color 0.3s ease;
+        }
+
+        .form-input:focus+.input-icon {
+            color: var(--primary-blue);
+        }
+
+        .error-message {
+            color: #ef4444;
+            font-size: 0.875rem;
+            margin-top: 0.25rem;
+            display: none;
+        }
+
+        .error-message.show {
+            display: block;
+            animation: slideInLeft 0.3s ease-out;
+        }
+
+        .success-message {
+            background: #10b981;
+            color: white;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: none;
+            animation: slideInLeft 0.3s ease-out;
+        }
+
+        .success-message.show {
+            display: block;
+        }
+
+        .back-home {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            color: white;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s ease;
+            background: rgba(255, 255, 255, 0.2);
+            padding: 10px 20px;
+            border-radius: 8px;
+            backdrop-filter: blur(10px);
+        }
+
+        .back-home:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateX(-5px);
+        }
+    </style>
+</head>
+
+<body>
+    <a href="index.html" class="back-home">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18">
+            </path>
+        </svg>
+        Back to Home
+    </a>
+
+    <div class="form-container bg-white rounded-2xl shadow-2xl p-8 md:p-12 w-full max-w-md mx-4">
+        <div class="text-center mb-8">
+            <h1 class="form-title text-4xl font-bold text-blue-900 mb-2">Welcome Back</h1>
+            <p class="text-gray-600">Sign in to continue to CareConnect</p>
+        </div>
+
+        <div id="successMessage" class="success-message">
+            Login successful! Redirecting...
+        </div>
+
+        <form id="signInForm" class="space-y-6">
+            <div>
+                <label class="block text-gray-700 font-semibold mb-2">Email Address</label>
+                <div class="relative">
+                    <input type="email" id="email" class="form-input w-full pl-12 pr-4 py-3 rounded-lg"
+                        placeholder="Enter your email" required>
+                    <svg class="input-icon w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M16 12a4 4 0 10-8 0 4 4 0 008 0zm0 0v1.5a2.5 2.5 0 005 0V12a9 9 0 10-9 9m4.5-1.206a8.959 8.959 0 01-4.5 1.207">
+                        </path>
+                    </svg>
+                </div>
+                <div id="emailError" class="error-message">Please enter a valid email address</div>
+            </div>
+
+            <div>
+                <label class="block text-gray-700 font-semibold mb-2">Password</label>
+                <div class="relative">
+                    <input type="password" id="password" class="form-input w-full pl-12 pr-4 py-3 rounded-lg"
+                        placeholder="Enter your password" required>
+                    <svg class="input-icon w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z">
+                        </path>
+                    </svg>
+                </div>
+                <div id="passwordError" class="error-message">Password must be at least 6 characters</div>
+            </div>
+
+            <div class="flex items-center justify-between">
+                <label class="flex items-center">
+                    <input type="checkbox" class="w-4 h-4 text-blue-600 rounded focus:ring-2 focus:ring-blue-500">
+                    <span class="ml-2 text-sm text-gray-600">Remember me</span>
+                </label>
+                <a href="#" class="text-sm text-blue-600 hover:text-blue-800 transition">Forgot Password?</a>
+            </div>
+
+            <button type="submit" class="btn-submit">
+                Sign In
+            </button>
+        </form>
+
+        <div class="mt-6 text-center">
+            <p class="text-gray-600">
+                Don't have an account?
+                <a href="signup.html" class="text-blue-600 font-semibold hover:text-blue-800 transition">Sign Up</a>
+            </p>
+        </div>
+
+        <div class="mt-8 pt-6 border-t border-gray-200">
+            <p class="text-center text-sm text-gray-500 mb-4">Quick Access</p>
+            <div class="flex gap-3">
+                <a href="donor-dashboard.html"
+                    class="flex-1 text-center py-2 px-4 bg-blue-50 text-blue-700 rounded-lg hover:bg-blue-100 transition text-sm font-semibold">
+                    Donor
+                </a>
+                <a href="senior-citizen-dashboard.html"
+                    class="flex-1 text-center py-2 px-4 bg-blue-50 text-blue-700 rounded-lg hover:bg-blue-100 transition text-sm font-semibold">
+                    Senior
+                </a>
+                <a href="admin-dashboard.html"
+                    class="flex-1 text-center py-2 px-4 bg-blue-50 text-blue-700 rounded-lg hover:bg-blue-100 transition text-sm font-semibold">
+                    Admin
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const form = document.getElementById('signInForm');
+        const emailInput = document.getElementById('email');
+        const passwordInput = document.getElementById('password');
+        const emailError = document.getElementById('emailError');
+        const passwordError = document.getElementById('passwordError');
+        const successMessage = document.getElementById('successMessage');
+
+        // Email validation
+        function validateEmail(email) {
+            const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            return re.test(email);
+        }
+
+        // Real-time validation
+        emailInput.addEventListener('blur', () => {
+            if (!validateEmail(emailInput.value)) {
+                emailError.classList.add('show');
+                emailInput.style.borderColor = '#ef4444';
+            } else {
+                emailError.classList.remove('show');
+                emailInput.style.borderColor = '#e5e7eb';
+            }
+        });
+
+        passwordInput.addEventListener('blur', () => {
+            if (passwordInput.value.length < 6) {
+                passwordError.classList.add('show');
+                passwordInput.style.borderColor = '#ef4444';
+            } else {
+                passwordError.classList.remove('show');
+                passwordInput.style.borderColor = '#e5e7eb';
+            }
+        });
+
+        // Form submission
+        form.addEventListener('submit', (e) => {
+            e.preventDefault();
+
+            const email = emailInput.value;
+            const password = passwordInput.value;
+
+            // Validation
+            let isValid = true;
+
+            if (!validateEmail(email)) {
+                emailError.classList.add('show');
+                emailInput.style.borderColor = '#ef4444';
+                isValid = false;
+            }
+
+            if (password.length < 6) {
+                passwordError.classList.add('show');
+                passwordInput.style.borderColor = '#ef4444';
+                isValid = false;
+            }
+
+            if (isValid) {
+                // Get user data from localStorage
+                const users = JSON.parse(localStorage.getItem('users')) || [];
+                const user = users.find(u => u.email === email);
+
+                if (user && user.password === password) {
+                    // Save current user
+                    localStorage.setItem('currentUser', JSON.stringify(user));
+
+                    // Show success message
+                    successMessage.classList.add('show');
+
+                    // Redirect based on user category
+                    setTimeout(() => {
+                        switch (user.category) {
+                            case 'donor':
+                                window.location.href = 'donor-dashboard.html';
+                                break;
+                            case 'senior':
+                                window.location.href = 'senior-citizen-dashboard.html';
+                                break;
+                            case 'special':
+                                window.location.href = 'senior-citizen-dashboard.html';
+                                break;
+                            case 'admin':
+                                window.location.href = 'admin-dashboard.html';
+                                break;
+                            default:
+                                window.location.href = 'donor-dashboard.html';
+                        }
+                    }, 1500);
+                } else {
+                    alert('Invalid email or password. Please try again or sign up.');
+                }
+            }
+        });
+
+        // Clear errors on input
+        emailInput.addEventListener('input', () => {
+            emailError.classList.remove('show');
+            emailInput.style.borderColor = '#e5e7eb';
+        });
+
+        passwordInput.addEventListener('input', () => {
+            passwordError.classList.remove('show');
+            passwordInput.style.borderColor = '#e5e7eb';
+        });
+    </script>
+</body>
+
+</html>
